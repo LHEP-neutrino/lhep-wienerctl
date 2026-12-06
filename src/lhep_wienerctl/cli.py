@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import click
+import numpy as np
 from rich import print
 from rich.table import Table
 from rich.traceback import install
@@ -14,6 +15,54 @@ install(show_locals=True, suppress=[click])
 @click.group()
 def cli():
     pass
+
+
+@cli.command()
+@click.argument("ip", type=str)
+@click.option(
+    "--from-csv",
+    type=click.Path(readable=True, path_type=Path),
+    help="CSV file to get settings from.",
+)
+@click.option("--voltage", '-v', type=float, help="Voltage to set.")
+@click.option("--current", '-c', type=float, help="Current to set.")
+@click.option("--status", '-s', type=int, help="Power status to set.")
+@click.option("--channel", '-n', type=int, help="Channel to apply to.")
+@click.option("--show-table", '-t', is_flag=True, help="Show the result table.")
+def set(from_csv: Path, voltage: float, current: float, status: int, channel: int):
+    """
+    Set a channel on the crate to the specified values. Supports CSV for multiple channels.
+
+    If reading from CSV and there are CLI options used, the CLI options will override the values
+    read from the CSV.
+    """
+    if from_csv is None and channel is None:
+        raise RuntimeError("At least `--from-csv` or `--channel` with a field must be supplied.")
+
+    settings: list[tuple[str, float, int]] = []
+    if channel is not None:
+        if voltage is not None:
+            settings.append(("Voltage", voltage, channel))
+        if current is not None:
+            settings.append(("Current", current, channel))
+        if status is not None:
+            settings.append(("Status", status, channel))
+
+    if from_csv is not None:
+        dtype: dict[str, str] = {"names": ("channel", "voltage", "current", "status"),
+                                 "formats": ('u1', 'f4', 'f4', '?')}
+        csv_settings = np.loadtxt(from_csv, dtype=dtype, delimiter=",", skiprows=1)
+        for row in csv_settings:
+            if row['channel'] == channel:
+                continue
+            settings.append(("Voltage", float(row['voltage']), int(row['channel'])))
+            settings.append(("Current", float(row['current']), int(row['channel'])))
+            settings.append(("Status", int(row['status']), int(row['channel'])))
+
+    crate = WienerCrate(ip)
+    crate.set_by_sequence(settings)
+    if show_table:
+        status(ip)
 
 
 @cli.command()
