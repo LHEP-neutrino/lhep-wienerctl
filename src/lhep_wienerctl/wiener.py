@@ -32,9 +32,12 @@ class WienerCrate:
         """Decode the MIB status binding to a float."""
         # The outputStatus MIB has a special enum.
         status: str = binding[1].prettyPrint()
-        if len(status) > 0 and status.endswith("On"):
-            return 1.0
-        if len(status) == 0:  # 'Off' case has no enum.
+        if len(status) > 0:
+            if status.lower().endswith("on"):
+                return 1.0
+            if status.lower().endswith("off"):
+                return 0.0
+        if len(status) == 0:  # Special case for silent 'off'.
             return 0.0
         raise NotImplementedError(f"Unsupported status measured {status}.")
 
@@ -222,6 +225,13 @@ class WienerCrate:
             objs.append(
                 ObjectType(ObjectIdentity(self.mib, f"output{name}", f"u{channel}"), byte_value)
             )
+            if name == "Status":
+                objs.append(
+                    ObjectType(
+                        ObjectIdentity(self.mib, f"outputSwitch", f"u{channel}"), byte_value
+                    )
+                )
+                continue
             if name == "Voltage":
                 objs.append(
                     ObjectType(
@@ -231,13 +241,15 @@ class WienerCrate:
                         max_value,
                     )
                 )
-            elif name == "Current":
+                continue
+            if name == "Current":
                 objs.append(
                     ObjectType(
                         ObjectIdentity(self.mib, f"outputSupervisionMaxCurrent", f"u{channel}"),
                         max_value,
                     )
                 )
+                continue
         return objs
 
     def _set_measurements(self, measure_name: str, channels: list[int], values):
@@ -291,11 +303,13 @@ class WienerCrate:
                 raise RuntimeError(
                     f"Unsupported channel number {channel}." "Supported channels are [0..11]."
                 )
-            objs.append(
-                ObjectType(
-                    ObjectIdentity(self.mib, f"output{measure_name}", f"u{channel}"), byte_value
+            if measure_name == "Status":
+                objs.append(
+                    ObjectType(
+                        ObjectIdentity(self.mib, f"outputSwitch", f"u{channel}"), byte_value
+                    )
                 )
-            )
+                continue
             if measure_name == "Voltage":
                 objs.append(
                     ObjectType(
@@ -305,13 +319,15 @@ class WienerCrate:
                         max_value,
                     )
                 )
-            elif measure_name == "Current":
+                continue
+            if measure_name == "Current":
                 objs.append(
                     ObjectType(
                         ObjectIdentity(self.mib, f"outputSupervisionMaxCurrent", f"u{channel}"),
                         max_value,
                     )
                 )
+                continue
         return asyncio.run(self._set_readings(objs))
 
     def _set_by_sequence(self, sequence: list[ObjectType]):
@@ -384,7 +400,7 @@ class WienerCrate:
     def set_statuses(self, values: list[int], channels: list[int] = channels) -> list[float]:
         """Set Status values over the given channels."""
         for idx, value in enumerate(values):
-            if value != 0 or value != 1:
+            if value not in (0, 1):
                 raise RuntimeError(
                     f"Status set value {value} not supported." "Supported values are 0 and 1]."
                 )
