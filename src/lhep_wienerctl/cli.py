@@ -59,7 +59,7 @@ def cli():
 
 
 @cli.command()
-@click.argument("ip", type=str, nargs=1, envvar="WIENER_IP", show_envvar=True)
+@click.argument("ip", type=str, nargs=1, envvar="WIENER_IP")
 @click.option("--channel", "-n", nargs=1, type=int, required=True, help="Channel number to toggle.")
 @click.option("--show-table", '-t', is_flag=True, help="Show the result table.")
 def toggle(ip: str, channel: int, show_table: bool) -> None:
@@ -77,7 +77,7 @@ def toggle(ip: str, channel: int, show_table: bool) -> None:
 
 
 @cli.command()
-@click.argument("ip", type=str, envvar="WIENER_IP", show_envvar=True)
+@click.argument("ip", type=str, envvar="WIENER_IP")
 @click.option(
     "--from-csv",
     type=click.Path(readable=True, path_type=Path),
@@ -125,7 +125,7 @@ def set(ip: str, from_csv: Path, voltage: float, current: float, status: int, ch
 
 
 @cli.command()
-@click.argument("ip", type=str, envvar="WIENER_IP", show_envvar=True)
+@click.argument("ip", type=str, envvar="WIENER_IP")
 def status(ip: str):
     """
     Show the Wiener status as a table.
