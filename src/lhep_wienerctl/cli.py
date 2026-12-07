@@ -29,7 +29,7 @@ def cli():
 @click.option("--status", '-s', type=int, help="Power status to set.")
 @click.option("--channel", '-n', type=int, help="Channel to apply to.")
 @click.option("--show-table", '-t', is_flag=True, help="Show the result table.")
-def set(from_csv: Path, voltage: float, current: float, status: int, channel: int):
+def set(ip: str, from_csv: Path, voltage: float, current: float, status: int, channel: int, show_table: bool):
     """
     Set a channel on the crate to the specified values. Supports CSV for multiple channels.
 
