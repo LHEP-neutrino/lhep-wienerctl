@@ -33,3 +33,9 @@ wienerctl set --from-csv <csv path> --channel <channel number> --voltage 1.0 <ip
 ```
 In the last case, using both a CSV file and CLI options, the CLI options will override values for a
 channel that is present in the CSV file.
+
+One can toggle the power status for various channels at once with the `toggle` command.
+```bash
+wienerctl toggle <ip address> 1 --show-table
+wienerctl toggle <ip address> 1 2 3 --show-table
+```
