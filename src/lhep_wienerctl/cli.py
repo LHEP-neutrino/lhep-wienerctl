@@ -18,7 +18,7 @@ def cli():
 
 
 @cli.command()
-@click.argument("ip", type=str)
+@click.argument("ip", type=str, envvar="WIENER_IP")
 @click.option(
     "--from-csv",
     type=click.Path(readable=True, path_type=Path),
@@ -66,7 +66,7 @@ def set(ip: str, from_csv: Path, voltage: float, current: float, status: int, ch
 
 
 @cli.command()
-@click.argument("ip", type=str)
+@click.argument("ip", type=str, envvar="WIENER_IP")
 def status(ip: str):
     """
     Show the Wiener status as a table.
