@@ -5,12 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "lhep-wienerctl"
 version = "0.1.0"
-requires-python = "< 3.10"  # FIXME: Deployment is limited to 3.9 for now. Update soon.
+requires-python = ">= 3.12"
 dependencies = [
 	"click",
+	"numpy",
 	"rich",
 	"textual",
-	"pysnmp",  # FIXME: Limited to v5 due to python3.9.
+	"pysnmp",
 ]
 
 [project.scripts]

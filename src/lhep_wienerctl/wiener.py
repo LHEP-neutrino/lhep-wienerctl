@@ -83,11 +83,10 @@ class WienerCrate:
         snmp_engine = self._make_snmp_engine()
         if isinstance(objs, ObjectType):
             objs = [objs]
-        # TODO: Upgrade from python3.9 and pysnmp 5. Replace `getCmd` with `get_cmd`.
-        err_indication, err_status, err_index, var_bindings = await getCmd(
+        err_indication, err_status, err_index, var_bindings = await get_cmd(
             snmp_engine,
             CommunityData("public", mpModel=1),  # mpModel specifies SNMP version 2c.
-            UdpTransportTarget((self.ip, "161")),
+            await UdpTransportTarget.create((self.ip, "161")),
             ContextData(),
             *objs,
         )
@@ -121,11 +120,10 @@ class WienerCrate:
         snmp_engine = self._make_snmp_engine()
         if isinstance(objs, ObjectType):
             objs = [objs]
-        # TODO: Upgrade from python3.9 and pysnmp 5. Replace `setCmd` with `set_cmd`.
-        err_indication, err_status, err_index, var_bindings = await setCmd(
+        err_indication, err_status, err_index, var_bindings = await set_cmd(
             snmp_engine,
             CommunityData("guru", mpModel=1),  # mpModel specifies SNMP version 2c.
-            UdpTransportTarget((self.ip, "161")),
+            await UdpTransportTarget.create((self.ip, "161")),
             ContextData(),
             *objs,
         )
