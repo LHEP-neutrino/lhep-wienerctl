@@ -3,6 +3,7 @@ import struct
 from collections import namedtuple
 
 from pysnmp.hlapi.asyncio import *
+from pysnmp.smi import builder
 from rich import print
 from rich.traceback import install
 
@@ -50,6 +51,18 @@ class WienerCrate:
         """Encode the float to an acceptable byte value."""
         return struct.pack(*self._mib_float_fmt, value)
 
+
+    def _make_snmp_engine(self):
+        """
+        Make a new SNMP engine for usage.
+
+        Adds the custom `lhep_wienerctl.mibs` for this class's usage.
+        """
+        snmp_engine = SnmpEngine()
+        engine_builder = snmp_engine.get_mib_builder()
+        engine_builder.add_mib_sources(builder.ZipMibSource("lhep_wienerctl.mibs"))
+        return snmp_engine
+
     async def _get_readings(self, objs):
         """
         Get the Wiener readings via SNMP.
@@ -67,7 +80,7 @@ class WienerCrate:
         See Also
         _decode_float : Used to decode some of the MIB `Float` values.
         """
-        snmp_engine = SnmpEngine()
+        snmp_engine = self._make_snmp_engine()
         if isinstance(objs, ObjectType):
             objs = [objs]
         # TODO: Upgrade from python3.9 and pysnmp 5. Replace `getCmd` with `get_cmd`.
@@ -105,7 +118,7 @@ class WienerCrate:
         See Also
         _encode_float : Used to decode some of the MIB `Float` values.
         """
-        snmp_engine = SnmpEngine()
+        snmp_engine = self._make_snmp_engine()
         if isinstance(objs, ObjectType):
             objs = [objs]
         # TODO: Upgrade from python3.9 and pysnmp 5. Replace `setCmd` with `set_cmd`.
