@@ -36,6 +36,6 @@ channel that is present in the CSV file.
 
 One can toggle the power status for various channels at once with the `toggle` command.
 ```bash
-wienerctl toggle <ip address> 1 --show-table
-wienerctl toggle <ip address> 1 2 3 --show-table
+wienerctl toggle <ip address> --channel 1 --show-table
+wienerctl toggle <ip address> -n1 -n2 -n3 --show-table
 ```

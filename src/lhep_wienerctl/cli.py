@@ -60,16 +60,27 @@ def cli():
 
 @cli.command()
 @click.argument("ip", type=str, nargs=1, envvar="WIENER_IP")
-@click.option("--channel", "-n", nargs=1, type=int, required=True, help="Channel number to toggle.")
+@click.option(
+    "--channel",
+    "-n",
+    "channels",
+    nargs=1,
+    type=int,
+    required=True,
+    help="Channel number to toggle.",
+    multiple=True,
+)
 @click.option("--show-table", '-t', is_flag=True, help="Show the result table.")
-def toggle(ip: str, channel: int, show_table: bool) -> None:
+def toggle(ip: str, channels: tuple[int, ...], show_table: bool) -> None:
     """
     Toggle the power for the given channel number(s).
     """
     crate = WienerCrate(ip)
-    channel_status = crate.get_status(channel)
-    toggle_status = int(channel_status + 1) % 2
-    _ = crate.set_status(toggle_status, channel)
+    channel_statuses: list[float] = crate.get_statuses(channels)
+    toggle_statuses: list[int] = []
+    for channel_status in channel_statuses:
+        toggle_statuses.append(int(channel_status + 1) % 2)
+    _ = crate.set_statuses(toggle_statuses, channels)
 
     if show_table:
         print_status_table(ip)
