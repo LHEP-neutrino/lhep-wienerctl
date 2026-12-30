@@ -33,19 +33,26 @@ def print_status_table(ip: str) -> None:
     # Maps channel to (<voltage>, <current>, <power>)
     entries: dict[int, list[str]] = {channel: ["", "", ""] for channel in range(12)}
     for entry_name, entry_value, channel in crate_values:
-        if entry_name == "Status":
-            if entry_value == 1:
-                entries[channel][2] = "[green]On[/green]"
-                continue
-            if entry_value == 0:
-                entries[channel][2] = "[red]Off[/red]"
-                continue
         if entry_name == "Voltage":
             entries[channel][0] = f"{entry_value:.2f}"
             continue
         if entry_name == "Current":
             entries[channel][1] = f"{entry_value:.2f}"
             continue
+        if entry_name == "Status":
+            match entry_value:
+                case 1.0:
+                    entries[channel][2] = "[green]On[/green]"
+                    continue
+                case 0.0:
+                    entries[channel][2] = "[red]Off[/red]"
+                    continue
+                case 0.5:
+                    entries[channel][2] = "[orange1]Ramp :arrow_up:[/orange1]"
+                    continue
+                case -0.5:
+                    entries[channel][2] = "[orange1]Ramp :arrow_down:[/orange1]"
+                    continue
 
     for channel, values in entries.items():
         table.add_row(str(channel), *values)

@@ -30,16 +30,39 @@ class WienerCrate:
         self.ip = ip
 
     def _decode_status(self, binding) -> float:
-        """Decode the MIB status binding to a float."""
+        """
+        Decode the MIB status binding to a float.
+
+        Parameters
+        ----------
+        binding : ObjectType
+            The object binding with MIB definitions. The given object is expected to be a status
+            binding.
+
+        Returns
+        -------
+        float
+            Decoded string status using the following table:
+                |  0.0 | "outputOff" |
+                |  1.0 | "outputOn" |
+                |  0.5 | "outputOn, outputRampUp" |
+                | -0.5 | "outputOn, outputRampDown" |
+
+        Raises
+        ------
+            NotImplementedError : Status string is not one present in the decode table above.
+        """
         # The outputStatus MIB has a special enum.
-        status: str = binding[1].prettyPrint()
-        if len(status) > 0:
-            if status.lower().endswith("on"):
+        status: str = binding[1].prettyPrint().split(", ")
+        match status:
+            case ("outputOn", "outputRampUp"):
+                return 0.5
+            case ("outputOn", "outputRampDown"):
+                return -0.5
+            case ("outputOn",):
                 return 1.0
-            if status.lower().endswith("off"):
+            case ("outputOff",):
                 return 0.0
-        if len(status) == 0:  # Special case for silent 'off'.
-            return 0.0
         raise NotImplementedError(f"Unsupported status measured {status}.")
 
     def _decode_float(self, binding) -> float:
